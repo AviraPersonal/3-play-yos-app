@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">3Play V2 Remote</string>
+    <string name="landing_title">3Play V2 Local Remote</string>
+    <string name="landing_subtitle">Kontrol STB H81 LAN &amp; Web Remote Room</string>
+    <string name="btn_scan_qr">Scan QR Room</string>
+    <string name="btn_connect_local">Buka Remote STB</string>
+    <string name="btn_open_demo">Mode Demo / Offline</string>
+    <string name="label_ip">IP STB</string>
+    <string name="label_mac">MAC Address (Opsional)</string>
+    <string name="btn_close_session">Close Sesi</string>
+</resources>

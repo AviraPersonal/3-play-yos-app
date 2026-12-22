@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>3Play V2 Local Remote</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0b1220;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .topbar {
+    background: #10192b;
+    border-bottom: 1px solid #24334f;
+    padding: 10px 76px 10px 12px;
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+  }
+  .brand { font-weight: 700; font-size: 15px; color: #f8fafc; }
+  .brand span { color: #14b8a6; }
+  .status-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 99px;
+    background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+  }
+  .status-pill.ok { border-color: #14b8a6; color: #5eead4; background: #042f2e; }
+  .status-pill.mock { border-color: #f59e0b; color: #fcd34d; background: #451a03; }
+  .status-pill.err { border-color: #ef4444; color: #fca5a5; background: #450a0a; }
+
+  .tabs {
+    display: -webkit-flex; display: flex;
+    overflow-x: auto;
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    padding: 0 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    -webkit-flex: 0 0 auto; flex: 0 0 auto;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    border: none;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active { color: #5eead4; border-bottom-color: #14b8a6; }
+
+  .page { display: none; padding: 12px; max-width: 960px; margin: 0 auto; padding-bottom: 36px; }
+  .page.active { display: block; }
+
+  .card {
+    background: #131d31;
+    border: 1px solid #24334f;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; color: #cbd5e1;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin: 0 0 10px 0;
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: center; align-items: center;
+  }
+  .now-title { font-size: 18px; font-weight: 700; color: #f8fafc; margin: 2px 0; }
+  .now-sub { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    background: #1e293b; color: #94a3b8; margin-right: 4px;
+  }
+  .badge.teal { background: #042f2e; color: #5eead4; border: 1px solid #0f766e; }
+  .badge.gold { background: #451a03; color: #fcd34d; border: 1px solid #b45309; }
+
+  .row {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin: -4px;
+  }
+  .col { padding: 4px; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 72px; }
+  .col-2 { padding: 4px; -webkit-flex: 2 1 160px; flex: 2 1 160px; }
+  .col-half { padding: 4px; -webkit-flex: 1 1 48%; flex: 1 1 48%; min-width: 140px; }
+
+  .btn {
+    display: inline-block; width: 100%;
+    padding: 10px 10px;
+    font-size: 13px; font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f1f5f9;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn:active { opacity: 0.78; }
+  .btn-primary { background: #14b8a6; border-color: #0d9488; color: #042f2e; }
+  .btn-gold { background: #d97706; border-color: #b45309; color: #fff; }
+  .btn-danger { background: #7f1d1d; border-color: #b91c1c; color: #fecaca; }
+  .btn-sm { padding: 6px 8px; font-size: 12px; width: auto; }
+  .btn-active { background: #0f766e; border-color: #2dd4bf; color: #ffffff; }
+
+  input, select, textarea {
+    width: 100%; padding: 9px 10px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #f8fafc;
+    font-size: 13px;
+    outline: none;
+  }
+  textarea { font-family: monospace; min-height: 74px; resize: vertical; }
+  label { display: block; font-size: 12px; color: #94a3b8; margin: 8px 0 4px 0; }
+
+  .chips { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px; }
+  .chip {
+    margin: 3px; padding: 5px 10px; border-radius: 99px;
+    background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+    font-size: 12px; cursor: pointer;
+  }
+  .chip.active { background: #042f2e; border-color: #14b8a6; color: #5eead4; }
+
+  .list-item {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-meta { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; padding-right: 8px; }
+  .list-title { font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-sub { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-actions { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+  .list-actions .btn { margin-left: 4px; }
+
+  .progress-wrap { background: #0f172a; height: 8px; border-radius: 99px; overflow: hidden; margin: 8px 0; border: 1px solid #1e293b; }
+  .progress-bar { height: 100%; background: #14b8a6; width: 0%; }
+
+  .log-box {
+    background: #070b14;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .empty { text-align: center; color: #64748b; padding: 18px 8px; font-size: 13px; }
+  .val-big { font-size: 18px; font-weight: 700; color: #5eead4; text-align: center; padding: 4px 0; }
+  .toast {
+    position: fixed; left: 50%; bottom: 16px;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: #0f172a; border: 1px solid #14b8a6; color: #f8fafc;
+    padding: 8px 14px; border-radius: 99px; font-size: 12px;
+    z-index: 9999; display: none; max-width: 90%; text-align: center;
+  }
+  .small-note { font-size: 11px; color: #64748b; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">3Play<span>V2</span> Remote</div>
+  <div id="statusBadge" class="status-pill mock">DEMO</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="remote">Remote &amp; Antrean</button>
+  <button class="tab" data-tab="songs">Lagu &amp; Cari</button>
+  <button class="tab" data-tab="fav">Favorit</button>
+  <button class="tab" data-tab="probe">API Probe</button>
+  <button class="tab" data-tab="settings">Pengaturan &amp; Log</button>
+</div>
+
+<!-- TAB 1: REMOTE & ANTREAN -->
+<div id="tab-remote" class="page active">
+  <div class="card">
+    <div class="card-title">
+      <span>Sedang Diputar</span>
+      <button class="btn btn-sm" id="btnRefreshStatus">Refresh</button>
+    </div>
+    <div id="nowPlayingTitle" class="now-title">Belum ada lagu diputar</div>
+    <div id="nowPlayingArtist" class="now-sub">Pilih lagu dari tab Lagu &amp; Cari</div>
+    <div>
+      <span id="npId" class="badge">ID: -</span>
+      <span id="npLang" class="badge teal">LANG: -</span>
+      <span id="npVocal" class="badge gold">VOCAL: OFF</span>
+    </div>
+    <div class="progress-wrap"><div id="seekBar" class="progress-bar"></div></div>
+    <div class="row" style="margin-top:8px;">
+      <div class="col"><button class="btn btn-primary" id="btnPlayPause">Play / Pause</button></div>
+      <div class="col"><button class="btn btn-gold" id="btnNext">Next</button></div>
+      <div class="col"><button class="btn" id="btnReplay">Replay</button></div>
+      <div class="col"><button class="btn" id="btnVocal">Vocal</button></div>
+      <div class="col"><button class="btn btn-danger" id="btnMute">Mute</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Mixer &amp; Audio H81</span><span id="activePresetLabel" class="badge teal">Preset: pro</span></div>
+    <div class="row">
+      <div class="col">
+        <div class="small-note" style="text-align:center;">Musik</div>
+        <div id="valMusic" class="val-big">65</div>
+        <div class="row">
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnMusicDown">-</button></div>
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnMusicUp">+</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="small-note" style="text-align:center;">Mic</div>
+        <div id="valMic" class="val-big">50</div>
+        <div class="row">
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnMicDown">-</button></div>
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnMicUp">+</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="small-note" style="text-align:center;">Pitch</div>
+        <div id="valPitch" class="val-big">0</div>
+        <div class="row">
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnPitchDown">-</button></div>
+          <div class="col"><button class="btn btn-sm" style="width:100%;" id="btnPitchUp">+</button></div>
+        </div>
+      </div>
+    </div>
+    <label>Preset Sound (SoundLight/SetStatus)</label>
+    <div class="chips" id="soundPresetChips">
+      <span class="chip" data-sound="pop">pop</span>
+      <span class="chip" data-sound="rock">rock</span>
+      <span class="chip" data-sound="jazz">jazz</span>
+      <span class="chip active" data-sound="pro">pro</span>
+      <span class="chip" data-sound="meeting">meeting</span>
+    </div>
+    <label>Mode Lampu / Room</label>
+    <div class="chips" id="lightChips">
+      <span class="chip active" data-light="standard">Standard</span>
+      <span class="chip" data-light="romantic">Romantic</span>
+      <span class="chip" data-light="dynamic">Dynamic</span>
+      <span class="chip" data-light="bright">Bright</span>
+      <span class="chip" data-light="off">Off</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Antrean (VodList)</span>
+      <span>
+        <button class="btn btn-sm" id="btnQueueRandom">Acak</button>
+        <button class="btn btn-sm" id="btnQueueRefresh">Sync</button>
+        <button class="btn btn-sm btn-danger" id="btnQueueClear">Clear</button>
+      </span>
+    </div>
+    <div id="queueList"></div>
+  </div>
+</div>
+
+<!-- TAB 2: LAGU & CARI -->
+<div id="tab-songs" class="page">
+  <div class="card">
+    <div class="row">
+      <div class="col-2">
+        <input id="searchInput" type="text" placeholder="Cari judul, penyanyi, atau ID lagu">
+      </div>
+      <div class="col" style="min-width:96px; -webkit-flex:0 0 110px; flex:0 0 110px;">
+        <select id="searchType">
+          <option value="Song/SearchSong">Judul/All</option>
+          <option value="Song/SearchSongBySinger">Penyanyi</option>
+          <option value="Song/SearchSongById">ID Lagu</option>
+          <option value="Song/SearchSinger">Cari Artis</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px;">
+      <div class="col"><button class="btn btn-primary" id="btnSearchSong">Cari Lagu</button></div>
+      <div class="col"><button class="btn" id="btnSearchClear">Reset</button></div>
+    </div>
+    <div class="chips" id="langChips">
+      <span class="chip active" data-lang="all">Semua</span>
+      <span class="chip" data-lang="indonesia">Indonesia</span>
+      <span class="chip" data-lang="china">China</span>
+      <span class="chip" data-lang="taiwan">Taiwan</span>
+      <span class="chip" data-lang="hongkong">Hongkong</span>
+      <span class="chip" data-lang="japan">Japan</span>
+      <span class="chip" data-lang="korea">Korea</span>
+      <span class="chip" data-lang="malaysia">Malaysia</span>
+      <span class="chip" data-lang="thailand">Thailand</span>
+      <span class="chip" data-lang="vietnam">Vietnam</span>
+      <span class="chip" data-lang="india">India</span>
+      <span class="chip" data-lang="burma">Burma</span>
+      <span class="chip" data-lang="finland">Finland</span>
+      <span class="chip" data-lang="other">Other</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Daftar Lagu (<span id="songCount">0</span>)</span><span class="badge" id="songSourceBadge">Lokal</span></div>
+    <div id="songList"></div>
+  </div>
+</div>
+
+<!-- TAB 3: FAVORIT -->
+<div id="tab-fav" class="page">
+  <div class="card">
+    <div class="card-title">
+      <span>Lagu Favorit</span>
+      <button class="btn btn-sm" id="btnFavSync">Sync STB</button>
+    </div>
+    <div id="favList"></div>
+  </div>
+</div>
+
+<!-- TAB 4: API PROBE -->
+<div id="tab-probe" class="page">
+  <div class="card">
+    <div class="card-title"><span>Probe API STB H81</span><span class="badge teal">:8080/Api/</span></div>
+    <label>Pilih Endpoint Terdeteksi (libapp.so)</label>
+    <select id="probePreset">
+      <option value="GET|Player/GetStatus|">GET Player/GetStatus</option>
+      <option value="POST|Player/SetStatus|{&quot;music_vol&quot;:65,&quot;mic_vol&quot;:50,&quot;pitch&quot;:0,&quot;mute&quot;:0}">POST Player/SetStatus</option>
+      <option value="POST|Player/SwitchNext|{}">POST Player/SwitchNext</option>
+      <option value="POST|Player/Replay|{}">POST Player/Replay</option>
+      <option value="GET|VodList/GetAllData|">GET VodList/GetAllData</option>
+      <option value="POST|VodList/AddTask|{&quot;songId&quot;:&quot;88880001&quot;}">POST VodList/AddTask</option>
+      <option value="POST|VodList/DelTask|{&quot;songId&quot;:&quot;88880001&quot;}">POST VodList/DelTask</option>
+      <option value="POST|VodList/TopTask|{&quot;songId&quot;:&quot;88880001&quot;}">POST VodList/TopTask</option>
+      <option value="POST|VodList/Clear|{}">POST VodList/Clear</option>
+      <option value="POST|VodList/Random|{}">POST VodList/Random</option>
+      <option value="POST|SoundLight/SetStatus|{&quot;sound&quot;:&quot;pro&quot;,&quot;light&quot;:&quot;standard&quot;}">POST SoundLight/SetStatus</option>
+      <option value="POST|Song/SearchSong|{&quot;keyword&quot;:&quot;&quot;,&quot;page&quot;:1}">POST Song/SearchSong</option>
+      <option value="POST|Song/SearchSongById|{&quot;songId&quot;:&quot;&quot;}">POST Song/SearchSongById</option>
+      <option value="POST|Song/SearchSongBySinger|{&quot;singer&quot;:&quot;&quot;}">POST Song/SearchSongBySinger</option>
+      <option value="POST|Song/SearchSinger|{&quot;keyword&quot;:&quot;&quot;}">POST Song/SearchSinger</option>
+      <option value="GET|Favorite/GetAllData|">GET Favorite/GetAllData</option>
+      <option value="POST|Favorite/Append|{&quot;songId&quot;:&quot;&quot;}">POST Favorite/Append</option>
+      <option value="POST|Favorite/Remove|{&quot;songId&quot;:&quot;&quot;}">POST Favorite/Remove</option>
+    </select>
+    <div class="row" style="margin-top:6px;">
+      <div class="col" style="-webkit-flex:0 0 92px; flex:0 0 92px;">
+        <label>Method</label>
+        <select id="probeMethod"><option>GET</option><option>POST</option><option>PUT</option></select>
+      </div>
+      <div class="col-2">
+        <label>Path Relatif (di bawah base URL API)</label>
+        <input id="probePath" type="text" value="Player/GetStatus">
+      </div>
+    </div>
+    <label>Body JSON (opsional)</label>
+    <textarea id="probeBody"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <div class="col"><button class="btn btn-primary" id="btnSendProbe">Kirim Request</button></div>
+      <div class="col"><button class="btn" id="btnClearProbe">Bersihkan</button></div>
+    </div>
+    <label>Respon Mentah (<span id="probeMeta">-</span>)</label>
+    <div id="probeResponse" class="log-box">Siap mengirim request probe ke STB...</div>
+  </div>
+</div>
+
+<!-- TAB 5: PENGATURAN & LOG -->
+<div id="tab-settings" class="page">
+  <div class="card">
+    <div class="card-title"><span>Koneksi STB &amp; Mode</span><span id="bridgeInfo" class="badge">Web</span></div>
+    <label>Mode Komunikasi</label>
+    <select id="cfgMode">
+      <option value="mock">Simulasi Offline (Demo)</option>
+      <option value="bridge">Live via Android Bridge (Bebas CORS)</option>
+      <option value="direct">Live XHR Langsung ke STB</option>
+      <option value="proxy">Live via PC Proxy (bridge_proxy.py)</option>
+    </select>
+    <div class="row">
+      <div class="col-half">
+        <label>Alamat IP / Host STB</label>
+        <input id="cfgIp" type="text">
+      </div>
+      <div class="col-half">
+        <label>Port API HTTP</label>
+        <input id="cfgPort" type="text" value="8080">
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-half">
+        <label>Prefix Path API</label>
+        <input id="cfgPrefix" type="text" value="/Api/">
+      </div>
+      <div class="col-half">
+        <label>MAC STB</label>
+        <input id="cfgMac" type="text">
+      </div>
+    </div>
+    <label>URL PC Proxy (hanya untuk mode PC Proxy)</label>
+    <input id="cfgProxyUrl" type="text" value="http://127.0.0.1:8787/proxy?url=">
+    <label>WebSocket URL (opsional, mis. ws://IP:PORT)</label>
+    <input id="cfgWsUrl" type="text">
+    <div class="row" style="margin-top:10px;">
+      <div class="col"><button class="btn btn-primary" id="btnSaveCfg">Simpan &amp; Tes</button></div>
+      <div class="col"><button class="btn" id="btnWsToggle">Hubungkan WS</button></div>
+      <div class="col"><button class="btn" id="btnScanFromWeb">Scan QR</button></div>
+    </div>
+    <div class="small-note">Tip: Di dalam APK Android ini, pilih <b>Live via Android Bridge</b> agar request HTTP LAN langsung bebas blokir CORS.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Impor Database Lagu (CSV / JSON / GBK)</span></div>
+    <div class="row">
+      <div class="col-half">
+        <label>Encoding File</label>
+        <select id="importEncoding">
+          <option value="GBK">GBK (Mandarin 3Play)</option>
+          <option value="UTF-8">UTF-8</option>
+        </select>
+      </div>
+      <div class="col-half">
+        <label>Pilih File (.csv / .json)</label>
+        <input id="importFile" type="file" accept=".csv,.json,.txt">
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <div class="col"><button class="btn" id="btnResetDemoSongs">Muat Ulang Lagu Demo</button></div>
+    </div>
+    <div class="small-note">Format CSV: <code>id,title,artist,lang</code> (dipisah koma/semicolon). Disimpan lokal di tablet (localStorage).</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Validasi MAC Lokal (dataPool.db Mirror)</span></div>
+    <div class="row">
+      <div class="col-half">
+        <label>MAC Whitelist (1 per baris)</label>
+        <textarea id="macWhitelist"></textarea>
+      </div>
+      <div class="col-half">
+        <label>MAC Blacklist (1 per baris)</label>
+        <textarea id="macBlacklist"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <div class="col"><button class="btn" id="btnSaveMacLists">Simpan Daftar MAC</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Log Protokol</span>
+      <span>
+        <button class="btn btn-sm" id="btnCopyLog">Salin</button>
+        <button class="btn btn-sm btn-danger" id="btnClearLog">Hapus</button>
+      </span>
+    </div>
+    <div id="logBox" class="log-box"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  var LS_CFG = "k3play_v2_cfg";
+  var LS_SONGS = "k3play_v2_songs";
+  var LS_FAVS = "k3play_v2_favs";
+  var LS_QUEUE = "k3play_v2_queue";
+  var LS_MAC_WL = "k3play_v2_mac_wl";
+  var LS_MAC_BL = "k3play_v2_mac_bl";
+
+  var DEFAULT_SONGS = [
+    { id: "88880001", title: "太想爱你", artist: "半噸兄弟", lang: "china" },
+    { id: "88880002", title: "搀扶", artist: "马健涛", lang: "china" },
+    { id: "88880003", title: "海阔天空", artist: "Beyond", lang: "hongkong" },
+    { id: "88880004", title: "告白气球", artist: "周杰伦", lang: "taiwan" },
+    { id: "88880005", title: "Kangen", artist: "Dewa 19", lang: "indonesia" },
+    { id: "88880006", title: "Komang", artist: "Raim Laode", lang: "indonesia" },
+    { id: "88880007", title: "Lemon", artist: "Kenshi Yonezu", lang: "japan" },
+    { id: "88880008", title: "Spring Day", artist: "BTS", lang: "korea" }
+  ];
+
+  var state = {
+    cfg: {
+      mode: "mock",
+      ip: "",
+      port: "8080",
+      prefix: "/Api/",
+      mac: "",
+      proxyUrl: "http://127.0.0.1:8787/proxy?url=",
+      wsUrl: ""
+    },
+    songs: [],
+    queue: [],
+    favs: [],
+    nowPlaying: null,
+    paused: false,
+    vocalOn: false,
+    muteOn: false,
+    musicVol: 65,
+    micVol: 50,
+    pitch: 0,
+    soundPreset: "pro",
+    lightMode: "standard",
+    progress: 18,
+    selectedLang: "all",
+    logs: [],
+    ws: null,
+    cbSeq: 1,
+    callbacks: {}
+  };
+
+  var hasAndroidBridge = (typeof window.AndroidBridge !== "undefined" && window.AndroidBridge !== null);
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(msg) {
+    var el = $("toast");
+    el.innerHTML = esc(msg);
+    el.style.display = "block";
+    if (toast._t) clearTimeout(toast._t);
+    toast._t = setTimeout(function() { el.style.display = "none"; }, 2200);
+  }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function log(msg) {
+    var d = new Date();
+    var ts = ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+    state.logs.unshift("[" + ts + "] " + msg);
+    if (state.logs.length > 150) state.logs.pop();
+    var box = $("logBox");
+    if (box) box.textContent = state.logs.join("\n");
+  }
+
+  function saveJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+
+  function loadJSON(k, fallback) {
+    try {
+      var raw = localStorage.getItem(k);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function getQueryParam(name) {
+    var q = window.location.search;
+    if (!q || q.length < 2) return "";
+    var pairs = q.substring(1).split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      var kv = pairs[i].split("=");
+      if (decodeURIComponent(kv[0]) === name) {
+        return kv.length > 1 ? decodeURIComponent(kv[1].replace(/\+/g, " ")) : "";
+      }
+    }
+    return "";
+  }
+
+  function decodeBase64Utf8(b64) {
+    var bin = atob(b64);
+    try {
+      return decodeURIComponent(escape(bin));
+    } catch (e) {
+      return bin;
+    }
+  }
+
+  // Global receiver called by MainActivity.java
+  window.__onAndroidHttp = function(cbId, b64) {
+    var fn = state.callbacks[cbId];
+    if (!fn) return;
+    delete state.callbacks[cbId];
+    try {
+      var parsed = JSON.parse(decodeBase64Utf8(b64));
+      fn(parsed);
+    } catch (e) {
+      fn({ ok: false, status: 0, error: "Decode error: " + e.message, body: "", latencyMs: 0 });
+    }
+  };
+
+  function checkMacPolicy(mac) {
+    if (!mac) return { allowed: true, note: "no-mac" };
+    var norm = mac.toUpperCase().replace(/-/g, ":");
+    var bl = ($("macBlacklist").value || "").toUpperCase().split(/\r?\n/);
+    for (var i = 0; i < bl.length; i++) {
+      if (bl[i].trim() && bl[i].trim() === norm) {
+        return { allowed: false, note: "MAC diblokir di Blacklist lokal" };
+      }
+    }
+    var wlRaw = ($("macWhitelist").value || "").trim();
+    if (wlRaw) {
+      var wl = wlRaw.toUpperCase().split(/\r?\n/);
+      var matched = false;
+      for (var j = 0; j < wl.length; j++) {
+        if (wl[j].trim() && wl[j].trim() === norm) { matched = true; break; }
+      }
+      if (!matched) return { allowed: false, note: "MAC tidak ada di Whitelist lokal" };
+    }
+    return { allowed: true, note: "ok" };
+  }
+
+  function buildUrl(relPath) {
+    var ip = (state.cfg.ip || "").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    var port = (state.cfg.port || "8080").trim();
+    var hostPort = ip.indexOf(":") !== -1 ? ip : (ip + ":" + port);
+    var prefix = state.cfg.prefix || "/Api/";
+    if (prefix.charAt(0) !== "/") prefix = "/" + prefix;
+    if (prefix.charAt(prefix.length - 1) !== "/") prefix += "/";
+    var p = (relPath || "").replace(/^\/+/, "");
+    return "http://" + hostPort + prefix + p;
+  }
+
+  function apiRequest(method, relPath, bodyObj, cb) {
+    var mode = state.cfg.mode;
+    var bodyStr = (bodyObj && typeof bodyObj === "object") ? JSON.stringify(bodyObj) : (bodyObj || "");
+
+    if (mode === "mock") {
+      log("[DEMO] " + method + " " + relPath + (bodyStr ? " " + bodyStr : ""));
+      setTimeout(function() {
+        cb({ ok: true, status: 200, latencyMs: 12, body: JSON.stringify({ code: 0, mock: true, path: relPath }) });
+      }, 60);
+      return;
+    }
+
+    if (!state.cfg.ip) {
+      updateStatusBadge("err", "NO IP");
+      toast("Alamat IP STB belum diisi");
+      cb({ ok: false, status: 0, latencyMs: 0, error: "IP STB kosong", body: "" });
+      return;
+    }
+
+    var macCheck = checkMacPolicy(state.cfg.mac);
+    if (!macCheck.allowed) {
+      log("[BLOCK] " + macCheck.note);
+      toast(macCheck.note);
+      cb({ ok: false, status: 0, latencyMs: 0, error: macCheck.note, body: "" });
+      return;
+    }
+
+    var fullUrl = buildUrl(relPath);
+    log("-> " + method + " " + fullUrl + (bodyStr ? " | " + bodyStr : ""));
+
+    if (mode === "bridge" && hasAndroidBridge) {
+      var id = "cb_" + (state.cbSeq++);
+      state.callbacks[id] = function(res) {
+        log("<- " + res.status + " (" + res.latencyMs + "ms) " + (res.error || (res.body || "").slice(0, 140)));
+        updateStatusBadge(res.ok ? "ok" : "err", res.ok ? "LIVE" : "ERR " + res.status);
+        cb(res);
+      };
+      try {
+        window.AndroidBridge.httpRequest(method, fullUrl, bodyStr, "", id);
+      } catch (e) {
+        delete state.callbacks[id];
+        cb({ ok: false, status: 0, latencyMs: 0, error: e.message, body: "" });
+      }
+      return;
+    }
+
+    var target = fullUrl;
+    if (mode === "proxy") {
+      target = (state.cfg.proxyUrl || "http://127.0.0.1:8787/proxy?url=") + encodeURIComponent(fullUrl);
+    }
+
+    var t0 = new Date().getTime();
+    var xhr = new XMLHttpRequest();
+    try {
+      xhr.open(method, target, true);
+      xhr.timeout = 7000;
+      if (method === "POST" || method === "PUT") {
+        xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+      }
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState !== 4) return;
+        var lat = new Date().getTime() - t0;
+        var ok = xhr.status >= 200 && xhr.status < 300;
+        var res = { ok: ok, status: xhr.status, latencyMs: lat, body: xhr.responseText || "", error: ok ? "" : ("HTTP " + xhr.status) };
+        log("<- " + res.status + " (" + lat + "ms) " + (res.body || res.error).slice(0, 140));
+        updateStatusBadge(ok ? "ok" : "err", ok ? "LIVE" : "ERR " + res.status);
+        cb(res);
+      };
+      xhr.onerror = function() {
+        var lat = new Date().getTime() - t0;
+        log("<- XHR ERROR / CORS (" + lat + "ms)");
+        updateStatusBadge("err", "CORS/ERR");
+        cb({ ok: false, status: 0, latencyMs: lat, error: "Network / CORS Error", body: "" });
+      };
+      xhr.ontimeout = function() {
+        log("<- TIMEOUT");
+        updateStatusBadge("err", "TIMEOUT");
+        cb({ ok: false, status: 0, latencyMs: 7000, error: "Timeout", body: "" });
+      };
+      xhr.send(bodyStr || null);
+    } catch (e) {
+      cb({ ok: false, status: 0, latencyMs: 0, error: e.message, body: "" });
+    }
+  }
+
+  function updateStatusBadge(cls, text) {
+    var b = $("statusBadge");
+    b.className = "status-pill " + cls;
+    b.textContent = text;
+  }
+
+  function renderNowPlaying() {
+    if (state.nowPlaying) {
+      $("nowPlayingTitle").textContent = state.nowPlaying.title || "-";
+      $("nowPlayingArtist").textContent = state.nowPlaying.artist || "-";
+      $("npId").textContent = "ID: " + (state.nowPlaying.id || "-");
+      $("npLang").textContent = "LANG: " + (state.nowPlaying.lang || "-").toUpperCase();
+    } else {
+      $("nowPlayingTitle").textContent = "Belum ada lagu diputar";
+      $("nowPlayingArtist").textContent = "Pilih lagu dari tab Lagu & Cari";
+      $("npId").textContent = "ID: -";
+      $("npLang").textContent = "LANG: -";
+    }
+    $("npVocal").textContent = "VOCAL: " + (state.vocalOn ? "ON" : "OFF");
+    $("btnPlayPause").textContent = state.paused ? "Resume" : "Play / Pause";
+    $("btnMute").textContent = state.muteOn ? "Unmute" : "Mute";
+    $("valMusic").textContent = state.musicVol;
+    $("valMic").textContent = state.micVol;
+    $("valPitch").textContent = (state.pitch > 0 ? "+" : "") + state.pitch;
+    $("activePresetLabel").textContent = "Preset: " + state.soundPreset;
+    $("seekBar").style.width = state.progress + "%";
+  }
+
+  function renderQueue() {
+    var box = $("queueList");
+    if (!state.queue.length) {
+      box.innerHTML = '<div class="empty">Antrean kosong</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < state.queue.length; i++) {
+      var s = state.queue[i];
+      html += '<div class="list-item">'
+        + '<div class="list-meta">'
+        + '<div class="list-title">' + (i + 1) + '. ' + esc(s.title) + '</div>'
+        + '<div class="list-sub">' + esc(s.artist) + ' • ID ' + esc(s.id) + '</div>'
+        + '</div>'
+        + '<div class="list-actions">'
+        + '<button class="btn btn-sm" data-qact="top" data-qid="' + esc(s.id) + '">Top</button>'
+        + '<button class="btn btn-sm btn-danger" data-qact="del" data-qid="' + esc(s.id) + '">Hapus</button>'
+        + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function isFav(songId) {
+    for (var i = 0; i < state.favs.length; i++) {
+      if (state.favs[i].id === songId) return true;
+    }
+    return false;
+  }
+
+  function renderSongs(listOverride, sourceLabel) {
+    var q = ($("searchInput").value || "").toLowerCase().trim();
+    var lang = state.selectedLang;
+    var src = listOverride || state.songs;
+    var filtered = [];
+    for (var i = 0; i < src.length; i++) {
+      var s = src[i];
+      if (lang !== "all" && (s.lang || "other").toLowerCase() !== lang) continue;
+      if (q) {
+        var hay = ((s.id || "") + " " + (s.title || "") + " " + (s.artist || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      filtered.push(s);
+    }
+    $("songCount").textContent = filtered.length;
+    $("songSourceBadge").textContent = sourceLabel || "Lokal";
+    var box = $("songList");
+    if (!filtered.length) {
+      box.innerHTML = '<div class="empty">Tidak ada lagu yang cocok</div>';
+      return;
+    }
+    var limit = Math.min(filtered.length, 200);
+    var html = "";
+    for (var j = 0; j < limit; j++) {
+      var it = filtered[j];
+      var favCls = isFav(it.id) ? "btn-active" : "";
+      html += '<div class="list-item">'
+        + '<div class="list-meta">'
+        + '<div class="list-title">' + esc(it.title) + '</div>'
+        + '<div class="list-sub">' + esc(it.artist) + ' • ' + esc(it.id) + ' • ' + esc((it.lang || "other").toUpperCase()) + '</div>'
+        + '</div>'
+        + '<div class="list-actions">'
+        + '<button class="btn btn-sm ' + favCls + '" data-sact="fav" data-sid="' + esc(it.id) + '">★</button>'
+        + '<button class="btn btn-sm btn-primary" data-sact="add" data-sid="' + esc(it.id) + '">+ Antre</button>'
+        + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderFavs() {
+    var box = $("favList");
+    if (!state.favs.length) {
+      box.innerHTML = '<div class="empty">Belum ada lagu favorit</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < state.favs.length; i++) {
+      var s = state.favs[i];
+      html += '<div class="list-item">'
+        + '<div class="list-meta">'
+        + '<div class="list-title">' + esc(s.title) + '</div>'
+        + '<div class="list-sub">' + esc(s.artist) + ' • ' + esc(s.id) + '</div>'
+        + '</div>'
+        + '<div class="list-actions">'
+        + '<button class="btn btn-sm btn-primary" data-fact="add" data-fid="' + esc(s.id) + '">+ Antre</button>'
+        + '<button class="btn btn-sm btn-danger" data-fact="rm" data-fid="' + esc(s.id) + '">Hapus</button>'
+        + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function findSongById(id) {
+    for (var i = 0; i < state.songs.length; i++) {
+      if (state.songs[i].id === id) return state.songs[i];
+    }
+    for (var j = 0; j < state.favs.length; j++) {
+      if (state.favs[j].id === id) return state.favs[j];
+    }
+    return null;
+  }
+
+  function addSongToQueue(song) {
+    if (!song) return;
+    if (!state.nowPlaying) {
+      state.nowPlaying = song;
+      state.progress = 0;
+    } else {
+      state.queue.push(song);
+    }
+    saveJSON(LS_QUEUE, state.queue);
+    renderNowPlaying();
+    renderQueue();
+    toast("Ditambahkan: " + song.title);
+    apiRequest("POST", "VodList/AddTask", { songId: song.id, title: song.title, singer: song.artist }, function() {});
+  }
+
+  function toggleFav(song) {
+    if (!song) return;
+    var idx = -1;
+    for (var i = 0; i < state.favs.length; i++) {
+      if (state.favs[i].id === song.id) { idx = i; break; }
+    }
+    if (idx !== -1) {
+      state.favs.splice(idx, 1);
+      apiRequest("POST", "Favorite/Remove", { songId: song.id }, function() {});
+      toast("Dihapus dari favorit");
+    } else {
+      state.favs.push(song);
+      apiRequest("POST", "Favorite/Append", { songId: song.id, title: song.title, singer: song.artist }, function() {});
+      toast("Disimpan ke favorit");
+    }
+    saveJSON(LS_FAVS, state.favs);
+    renderSongs();
+    renderFavs();
+  }
+
+  function sendPlayerStatus() {
+    apiRequest("POST", "Player/SetStatus", {
+      paused: state.paused ? 1 : 0,
+      vocal: state.vocalOn ? 1 : 0,
+      mute: state.muteOn ? 1 : 0,
+      music_vol: state.musicVol,
+      mic_vol: state.micVol,
+      pitch: state.pitch
+    }, function() {});
+  }
+
+  function parseArrayFromResponse(body) {
+    try {
+      var j = JSON.parse(body);
+      var arr = j.data || j.list || j.items || (Object.prototype.toString.call(j) === "[object Array]" ? j : null);
+      if (!arr) return null;
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var x = arr[i];
+        out.push({
+          id: String(x.songId || x.song_id || x.id || (i + 1)),
+          title: x.title || x.songName || x.name || ("Track " + (i + 1)),
+          artist: x.artist || x.singer || x.singerName || "-",
+          lang: String(x.lang || x.language || "other").toLowerCase()
+        });
+      }
+      return out;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function toggleWebSocket() {
+    if (state.ws) {
+      try { state.ws.close(); } catch (e) {}
+      state.ws = null;
+      $("btnWsToggle").textContent = "Hubungkan WS";
+      log("[WS] Ditutup");
+      return;
+    }
+    var url = ($("cfgWsUrl").value || "").trim();
+    if (!url) { toast("Isi WebSocket URL terlebih dahulu"); return; }
+    try {
+      var ws = new WebSocket(url);
+      ws.onopen = function() {
+        log("[WS] Terhubung ke " + url);
+        $("btnWsToggle").textContent = "Putus WS";
+        toast("WebSocket terhubung");
+      };
+      ws.onmessage = function(ev) {
+        var msg = String(ev.data || "");
+        log("[WS RX] " + msg);
+        if (msg.indexOf("CashierChanged") !== -1) toast("Notif: CashierChanged");
+        if (msg.indexOf("SoundLightChanged") !== -1) toast("Notif: SoundLightChanged");
+        if (msg.indexOf("FavoriteChanged") !== -1) toast("Notif: FavoriteChanged");
+      };
+      ws.onerror = function() { log("[WS] Error koneksi"); };
+      ws.onclose = function() {
+        state.ws = null;
+        $("btnWsToggle").textContent = "Hubungkan WS";
+        log("[WS] Terputus");
+      };
+      state.ws = ws;
+    } catch (e) {
+      log("[WS] Gagal: " + e.message);
+      toast("WebSocket gagal");
+    }
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    var enc = $("importEncoding").value || "GBK";
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var text = String(e.target.result || "").replace(/^\uFEFF/, "");
+      var imported = [];
+      if (text.trim().charAt(0) === "[" || text.trim().charAt(0) === "{") {
+        var arr = parseArrayFromResponse(text);
+        if (arr) imported = arr;
+      } else {
+        var lines = text.split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          var sep = line.indexOf(";") !== -1 ? ";" : (line.indexOf("\t") !== -1 ? "\t" : ",");
+          var cols = line.split(sep);
+          if (i === 0 && cols[0].toLowerCase().indexOf("id") !== -1) continue;
+          imported.push({
+            id: (cols[0] || String(88880000 + i)).replace(/"/g, "").trim(),
+            title: (cols[1] || "Untitled").replace(/"/g, "").trim(),
+            artist: (cols[2] || "-").replace(/"/g, "").trim(),
+            lang: (cols[3] || "other").replace(/"/g, "").trim().toLowerCase()
+          });
+        }
+      }
+      if (imported.length) {
+        state.songs = imported;
+        saveJSON(LS_SONGS, imported);
+        renderSongs(null, "Import (" + enc + ")");
+        toast("Berhasil impor " + imported.length + " lagu");
+        log("Import file " + file.name + " (" + enc + "): " + imported.length + " lagu");
+      } else {
+        toast("Format file tidak dikenali / kosong");
+      }
+    };
+    reader.readAsText(file, enc);
+  }
+
+  function syncSettingsUI() {
+    $("cfgMode").value = state.cfg.mode;
+    $("cfgIp").value = state.cfg.ip;
+    $("cfgPort").value = state.cfg.port;
+    $("cfgPrefix").value = state.cfg.prefix;
+    $("cfgMac").value = state.cfg.mac;
+    $("cfgProxyUrl").value = state.cfg.proxyUrl;
+    $("cfgWsUrl").value = state.cfg.wsUrl;
+    if (state.cfg.mode === "mock") updateStatusBadge("mock", "DEMO");
+    else updateStatusBadge("", state.cfg.mode.toUpperCase());
+  }
+
+  function bindEvents() {
+    // Tabs
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function() {
+        var name = this.getAttribute("data-tab");
+        var allTabs = document.querySelectorAll(".tab");
+        var allPages = document.querySelectorAll(".page");
+        for (var j = 0; j < allTabs.length; j++) allTabs[j].classList.remove("active");
+        for (var k = 0; k < allPages.length; k++) allPages[k].classList.remove("active");
+        this.classList.add("active");
+        $("tab-" + name).classList.add("active");
+      });
+    }
+
+    // Remote buttons
+    $("btnRefreshStatus").addEventListener("click", function() {
+      apiRequest("GET", "Player/GetStatus", null, function(res) {
+        toast(res.ok ? "Status OK (" + res.latencyMs + "ms)" : ("Gagal: " + (res.error || res.status)));
+      });
+    });
+    $("btnPlayPause").addEventListener("click", function() {
+      state.paused = !state.paused; renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnNext").addEventListener("click", function() {
+      if (state.queue.length) {
+        state.nowPlaying = state.queue.shift();
+        state.progress = 0;
+        saveJSON(LS_QUEUE, state.queue);
+      } else {
+        state.nowPlaying = null;
+      }
+      renderNowPlaying(); renderQueue();
+      apiRequest("POST", "Player/SwitchNext", {}, function() {});
+      toast("Next Song");
+    });
+    $("btnReplay").addEventListener("click", function() {
+      state.progress = 0; renderNowPlaying();
+      apiRequest("POST", "Player/Replay", {}, function() {});
+      toast("Replay");
+    });
+    $("btnVocal").addEventListener("click", function() {
+      state.vocalOn = !state.vocalOn; renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnMute").addEventListener("click", function() {
+      state.muteOn = !state.muteOn; renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnMusicDown").addEventListener("click", function() {
+      state.musicVol = Math.max(0, state.musicVol - 5); renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnMusicUp").addEventListener("click", function() {
+      state.musicVol = Math.min(100, state.musicVol + 5); renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnMicDown").addEventListener("click", function() {
+      state.micVol = Math.max(0, state.micVol - 5); renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnMicUp").addEventListener("click", function() {
+      state.micVol = Math.min(100, state.micVol + 5); renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnPitchDown").addEventListener("click", function() {
+      state.pitch = Math.max(-6, state.pitch - 1); renderNowPlaying(); sendPlayerStatus();
+    });
+    $("btnPitchUp").addEventListener("click", function() {
+      state.pitch = Math.min(6, state.pitch + 1); renderNowPlaying(); sendPlayerStatus();
+    });
+
+    // Sound presets
+    $("soundPresetChips").addEventListener("click", function(e) {
+      var v = e.target.getAttribute("data-sound");
+      if (!v) return;
+      state.soundPreset = v;
+      var c = this.querySelectorAll(".chip");
+      for (var i = 0; i < c.length; i++) c[i].classList.remove("active");
+      e.target.classList.add("active");
+      renderNowPlaying();
+      apiRequest("POST", "SoundLight/SetStatus", { sound: state.soundPreset, light: state.lightMode }, function() {});
+      toast("Sound: " + v);
+    });
+
+    // Light presets
+    $("lightChips").addEventListener("click", function(e) {
+      var v = e.target.getAttribute("data-light");
+      if (!v) return;
+      state.lightMode = v;
+      var c = this.querySelectorAll(".chip");
+      for (var i = 0; i < c.length; i++) c[i].classList.remove("active");
+      e.target.classList.add("active");
+      apiRequest("POST", "SoundLight/SetStatus", { sound: state.soundPreset, light: state.lightMode }, function() {});
+      toast("Lampu: " + v);
+    });
+
+    // Queue actions
+    $("queueList").addEventListener("click", function(e) {
+      var act = e.target.getAttribute("data-qact");
+      var qid = e.target.getAttribute("data-qid");
+      if (!act || !qid) return;
+      for (var i = 0; i < state.queue.length; i++) {
+        if (state.queue[i].id === qid) {
+          var item = state.queue.splice(i, 1)[0];
+          if (act === "top") {
+            state.queue.unshift(item);
+            apiRequest("POST", "VodList/TopTask", { songId: qid }, function() {});
+            toast("Dipindahkan ke paling atas");
+          } else {
+            apiRequest("POST", "VodList/DelTask", { songId: qid }, function() {});
+            toast("Dihapus dari antrean");
+          }
+          break;
+        }
+      }
+      saveJSON(LS_QUEUE, state.queue);
+      renderQueue();
+    });
+
+    $("btnQueueRandom").addEventListener("click", function() {
+      state.queue.sort(function() { return Math.random() - 0.5; });
+      saveJSON(LS_QUEUE, state.queue);
+      renderQueue();
+      apiRequest("POST", "VodList/Random", {}, function() {});
+      toast("Antrean diacak");
+    });
+
+    $("btnQueueRefresh").addEventListener("click", function() {
+      apiRequest("GET", "VodList/GetAllData", null, function(res) {
+        if (res.ok && state.cfg.mode !== "mock") {
+          var arr = parseArrayFromResponse(res.body);
+          if (arr) { state.queue = arr; saveJSON(LS_QUEUE, arr); renderQueue(); }
+        }
+        toast(res.ok ? "Sync antrean selesai" : "Gagal sync antrean");
+      });
+    });
+
+    $("btnQueueClear").addEventListener("click", function() {
+      state.queue = [];
+      saveJSON(LS_QUEUE, []);
+      renderQueue();
+      apiRequest("POST", "VodList/Clear", {}, function() {});
+      toast("Antrean dikosongkan");
+    });
+
+    // Songs & Search
+    $("searchInput").addEventListener("input", function() { renderSongs(); });
+    $("btnSearchClear").addEventListener("click", function() {
+      $("searchInput").value = ""; renderSongs();
+    });
+    $("btnSearchSong").addEventListener("click", function() {
+      var kw = ($("searchInput").value || "").trim();
+      var ep = $("searchType").value;
+      renderSongs();
+      if (state.cfg.mode !== "mock") {
+        var payload = ep === "Song/SearchSongById" ? { songId: kw }
+          : (ep === "Song/SearchSongBySinger" ? { singer: kw } : { keyword: kw, page: 1 });
+        apiRequest("POST", ep, payload, function(res) {
+          if (res.ok) {
+            var arr = parseArrayFromResponse(res.body);
+            if (arr) renderSongs(arr, "Live STB");
+          }
+        });
+      }
+    });
+    $("langChips").addEventListener("click", function(e) {
+      var l = e.target.getAttribute("data-lang");
+      if (!l) return;
+      state.selectedLang = l;
+      var c = this.querySelectorAll(".chip");
+      for (var i = 0; i < c.length; i++) c[i].classList.remove("active");
+      e.target.classList.add("active");
+      renderSongs();
+    });
+    $("songList").addEventListener("click", function(e) {
+      var act = e.target.getAttribute("data-sact");
+      var sid = e.target.getAttribute("data-sid");
+      if (!act || !sid) return;
+      var song = findSongById(sid);
+      if (act === "add") addSongToQueue(song);
+      if (act === "fav") toggleFav(song);
+    });
+
+    // Favorites
+    $("favList").addEventListener("click", function(e) {
+      var act = e.target.getAttribute("data-fact");
+      var fid = e.target.getAttribute("data-fid");
+      if (!act || !fid) return;
+      var song = findSongById(fid);
+      if (act === "add") addSongToQueue(song);
+      if (act === "rm") toggleFav(song);
+    });
+    $("btnFavSync").addEventListener("click", function() {
+      apiRequest("GET", "Favorite/GetAllData", null, function(res) {
+        if (res.ok && state.cfg.mode !== "mock") {
+          var arr = parseArrayFromResponse(res.body);
+          if (arr) { state.favs = arr; saveJSON(LS_FAVS, arr); renderFavs(); renderSongs(); }
+        }
+        toast(res.ok ? "Favorit disinkronkan" : "Gagal sync favorit");
+      });
+    });
+
+    // API Probe
+    $("probePreset").addEventListener("change", function() {
+      var parts = this.value.split("|");
+      $("probeMethod").value = parts[0] || "GET";
+      $("probePath").value = parts[1] || "";
+      $("probeBody").value = parts[2] || "";
+    });
+    $("btnSendProbe").addEventListener("click", function() {
+      var m = $("probeMethod").value;
+      var p = ($("probePath").value || "").trim();
+      var b = ($("probeBody").value || "").trim();
+      $("probeResponse").textContent = "Mengirim " + m + " " + p + "...";
+      apiRequest(m, p, b || null, function(res) {
+        $("probeMeta").textContent = "HTTP " + res.status + " • " + res.latencyMs + "ms";
+        $("probeResponse").textContent = res.error ? (res.error + "\n" + (res.body || "")) : (res.body || "(kosong)");
+      });
+    });
+    $("btnClearProbe").addEventListener("click", function() {
+      $("probeMeta").textContent = "-";
+      $("probeResponse").textContent = "";
+    });
+
+    // Settings
+    $("btnSaveCfg").addEventListener("click", function() {
+      state.cfg.mode = $("cfgMode").value;
+      state.cfg.ip = ($("cfgIp").value || "").trim();
+      state.cfg.port = ($("cfgPort").value || "8080").trim();
+      state.cfg.prefix = ($("cfgPrefix").value || "/Api/").trim();
+      state.cfg.mac = ($("cfgMac").value || "").trim();
+      state.cfg.proxyUrl = ($("cfgProxyUrl").value || "").trim();
+      state.cfg.wsUrl = ($("cfgWsUrl").value || "").trim();
+      saveJSON(LS_CFG, state.cfg);
+      syncSettingsUI();
+      apiRequest("GET", "Player/GetStatus", null, function(res) {
+        toast(res.ok ? "Koneksi OK (" + res.latencyMs + "ms)" : ("Tes gagal: " + (res.error || res.status)));
+      });
+    });
+    $("btnWsToggle").addEventListener("click", toggleWebSocket);
+    $("btnScanFromWeb").addEventListener("click", function() {
+      if (hasAndroidBridge && window.AndroidBridge.openQrScanner) {
+        window.AndroidBridge.openQrScanner();
+      } else {
+        toast("Scan QR hanya tersedia di dalam APK Android");
+      }
+    });
+    $("importFile").addEventListener("change", function() {
+      if (this.files && this.files[0]) handleImportFile(this.files[0]);
+    });
+    $("btnResetDemoSongs").addEventListener("click", function() {
+      state.songs = DEFAULT_SONGS.slice();
+      saveJSON(LS_SONGS, state.songs);
+      renderSongs(null, "Demo");
+      toast("Lagu demo dimuat ulang");
+    });
+    $("btnSaveMacLists").addEventListener("click", function() {
+      localStorage.setItem(LS_MAC_WL, $("macWhitelist").value || "");
+      localStorage.setItem(LS_MAC_BL, $("macBlacklist").value || "");
+      toast("Daftar MAC disimpan");
+    });
+    $("btnCopyLog").addEventListener("click", function() {
+      var ta = document.createElement("textarea");
+      ta.value = state.logs.join("\n");
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("Log disalin"); } catch (e) { toast("Gagal salin"); }
+      document.body.removeChild(ta);
+    });
+    $("btnClearLog").addEventListener("click", function() {
+      state.logs = [];
+      $("logBox").textContent = "";
+    });
+  }
+
+  function init() {
+    var savedCfg = loadJSON(LS_CFG, null);
+    if (savedCfg) {
+      for (var k in savedCfg) {
+        if (savedCfg.hasOwnProperty(k)) state.cfg[k] = savedCfg[k];
+      }
+    }
+    var qIp = getQueryParam("ip");
+    var qMac = getQueryParam("mac");
+    var qMode = getQueryParam("mode");
+    if (qIp) {
+      if (qIp.indexOf(":") !== -1) {
+        var sp = qIp.split(":");
+        state.cfg.ip = sp[0];
+        state.cfg.port = sp[1];
+      } else {
+        state.cfg.ip = qIp;
+      }
+    }
+    if (qMac) state.cfg.mac = qMac;
+    if (qMode) state.cfg.mode = qMode;
+    if (state.cfg.mode === "bridge" && !hasAndroidBridge) {
+      state.cfg.mode = "direct";
+    }
+
+    if (hasAndroidBridge) {
+      try {
+        var info = JSON.parse(window.AndroidBridge.getAppInfo());
+        $("bridgeInfo").textContent = "Android API " + info.apiLevel;
+      } catch (e) {
+        $("bridgeInfo").textContent = "Android Bridge";
+      }
+    }
+
+    state.songs = loadJSON(LS_SONGS, DEFAULT_SONGS.slice());
+    state.queue = loadJSON(LS_QUEUE, []);
+    state.favs = loadJSON(LS_FAVS, []);
+    $("macWhitelist").value = localStorage.getItem(LS_MAC_WL) || "";
+    $("macBlacklist").value = localStorage.getItem(LS_MAC_BL) || "";
+
+    if (!state.nowPlaying && state.songs.length) {
+      state.nowPlaying = state.songs[0];
+    }
+
+    bindEvents();
+    syncSettingsUI();
+    renderNowPlaying();
+    renderQueue();
+    renderSongs(null, state.cfg.mode === "mock" ? "Demo" : "Lokal");
+    renderFavs();
+    log("3Play V2 Remote siap. Mode: " + state.cfg.mode + (hasAndroidBridge ? " (Native Bridge aktif)" : " (Browser Mode)"));
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
